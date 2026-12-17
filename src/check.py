@@ -8,17 +8,23 @@ const r = [], ok = (c, m) => r.push((c ? 'PASS ' : 'FAIL ') + m);
 ok(EXAMS.every(e => e.qs.every(q => q.x && q.x.length > 20)), '240 explicaciones cargadas');
 ok($('note-text').textContent.length > 20, 'nota de portada: ' + $('note-text').textContent);
 document.querySelector('.exam').click();
-let loves = 0, gap = 0, maxGap = 0;
+let loves = 0, mid = 0, gap = 0, maxGap = 0, intact = true, sample = '';
 for (let i = 0; i < 30; i++) {
   const it = run.items[run.idx], q = EXAMS[it.e].qs[it.i], wantRight = i >= 5;
   [...document.querySelectorAll('.opt')].find(b => (Number(b.dataset.k) === q.a) === wantRight).click();
-  if (i === 0) ok(!$('fb').hidden && $('fb-why').textContent === q.x, 'explicación al fallar: ' + q.x.slice(0, 70) + '…');
-  if (i === 7) ok($('fb-love').textContent.startsWith('Tres seguidas'), 'racha de 3: ' + $('fb-love').textContent);
-  if ($('fb-love').hidden) maxGap = Math.max(maxGap, ++gap); else { loves++; gap = 0; }
+  const why = $('fb-why'), span = why.querySelector('.love-inline');
+  const plain = (span ? why.textContent.replace(span.textContent, ' ') : why.textContent).replace(/\s+/g, ' ').trim();
+  if ($('fb').hidden || plain !== q.x.replace(/\s+/g, ' ')) intact = false;
+  if (i === 7) ok(span && span.textContent.startsWith('Tres seguidas'), 'racha de 3: ' + why.textContent);
+  if (!span) maxGap = Math.max(maxGap, ++gap);
+  else { loves++; gap = 0; if (span.previousSibling.textContent.trim() && span.nextSibling.textContent.trim()) { mid++; sample ||= why.textContent; } }
   $('next').click();
 }
+ok(intact, 'la explicación sale completa en las 30, con o sin mensaje dentro');
 ok(maxGap <= 3, `mensajes de Gustavo: ${loves} en 30 preguntas, como mucho ${maxGap} seguidas sin mensaje`);
-ok(!$('end').hidden && $('end-love').textContent.startsWith('Notable'), 'mensaje final: ' + $('end-love').textContent);
+ok(mid >= loves - 1, `mensajes metidos en mitad de la explicación: ${mid} de ${loves}`);
+r.push('     ejemplo → ' + sample);
+ok(!$('end').hidden && $('end-detail').querySelector('.love-inline'), 'resultado con mensaje dentro: ' + $('end-detail').textContent);
 ok(document.querySelectorAll('.burst').length === 6, 'lluvias de corazones: ' + document.querySelectorAll('.burst').length + ' (rachas 3, 5, 10, 15, 20 y final)');
 ok(JSON.parse(localStorage.getItem('isc-falladas')).length === 5 && JSON.parse(localStorage.getItem('isc-mejor'))[0] > 8, 'falladas y mejor nota guardadas en el navegador');
 ok([...$('wrong-list').querySelectorAll('.why')].filter(p => p.textContent).length === 5, 'explicaciones en la lista de falladas');

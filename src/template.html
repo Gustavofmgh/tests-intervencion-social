@@ -76,8 +76,8 @@ h2{font:600 1.25rem/1.2 var(--f-display);margin:0;text-wrap:balance}
 .status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
 .why{margin:0;max-width:62ch}
 .wrong .why{font-size:.92rem;color:var(--muted)}
-.love{margin:0;padding:.7rem .9rem;border-radius:10px;background:var(--love-bg);color:var(--love);font:600 1.05rem/1.35 var(--f-display);animation:pop .5s cubic-bezier(.2,.9,.3,1.35)}
-.love::before{content:"♥ "}
+.love-inline{color:var(--love);font-weight:700;background:var(--love-bg);padding:.05em .3em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.love-inline::before{content:"♥ "}
 .note{background:var(--love-bg);border-radius:14px;padding:1rem 1.15rem;display:grid;gap:.4rem}
 .note p{margin:0}
 .note-text{font:600 1.1rem/1.4 var(--f-display);text-wrap:pretty}
@@ -85,7 +85,6 @@ h2{font:600 1.25rem/1.2 var(--f-display);margin:0;text-wrap:balance}
 .burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 .burst span{position:absolute;bottom:-2rem;color:var(--love);animation:rise 1.9s ease-out forwards}
 @keyframes rise{from{transform:translateY(0) scale(.8);opacity:1}to{transform:translateY(-80vh) scale(1.25);opacity:0}}
-@keyframes pop{from{transform:scale(.94);opacity:.5}to{transform:none;opacity:1}}
 .primary,.secondary{border-radius:10px;padding:.7rem 1.2rem;font-weight:700}
 .primary{background:var(--accent);color:var(--accent-ink);border:0;justify-self:start}
 .secondary{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
@@ -143,7 +142,6 @@ footer{color:var(--muted);font-size:.9rem;text-align:center;padding-top:.5rem}
     <div class="feedback" id="fb" hidden>
       <p class="status" id="fb-status"></p>
       <p class="why" id="fb-why"></p>
-      <p class="love" id="fb-love" hidden></p>
       <button class="primary" id="next">Siguiente</button>
     </div>
     <p class="hint">Atajos: 1, 2, 3 para responder · Intro para seguir</p>
@@ -153,7 +151,6 @@ footer{color:var(--muted);font-size:.9rem;text-align:center;padding-top:.5rem}
     <p class="eyebrow" id="end-label"></p>
     <div class="score"><span class="grade" id="end-grade"></span><span class="of">/ 10</span></div>
     <p class="detail" id="end-detail"></p>
-    <p class="love" id="end-love"></p>
     <div class="row">
       <button class="primary" id="again">Repetir</button>
       <button class="secondary" id="redo-wrong">Repasar las falladas</button>
@@ -170,57 +167,57 @@ footer{color:var(--muted);font-size:.9rem;text-align:center;padding-top:.5rem}
 const EXAMS = __DATA__;
 
 const LOVE_ANY = [
-  'Gustavo te quiere',
-  'Te deseo muchísima suerte en el examen. Firmado: Gustavo',
-  'Gustavo presume de ti a todo el mundo',
-  'Allport no lo dijo, pero Gustavo sí: te quiere',
-  'Vas a aprobar. Gustavo lo tiene clarísimo',
-  'Pausa de diez segundos: Gustavo te manda un beso',
-  'Suerte, suerte y más suerte. De parte de Gustavo',
-  'Gustavo cree en ti más que en el marco lógico',
-  'Bebe un poco de agua. Te lo dice Gustavo, que te quiere',
-  'En el árbol de objetivos de Gustavo, arriba del todo estás tú',
-  'Identidad social: fan número uno de ti. Gustavo',
-  'Te quiero mucho. Y lo estás haciendo genial. Gustavo',
-  'Necesidad sentida de Gustavo: darte un abrazo ahora mismo',
-  'Indicador objetivamente verificable: Gustavo te quiere al 100 %',
-  'El endogrupo favorito de Gustavo eres tú',
-  'Apoyo social percibido: Gustavo, siempre',
-  'Gustavo te guarda un abrazo largo para cuando salgas del examen',
-  'Cuando acabes, Gustavo te invita a lo que te apetezca',
-  'Estira la espalda un momento. Te lo pide Gustavo con cariño',
-  'Ni movilidad ni creatividad social: Gustavo se queda contigo',
-  'Intervención micro, meso y macro: abrazo de Gustavo a todos los niveles',
-  'Lo que estás haciendo tiene muchísimo mérito. Gustavo lo sabe',
-  'Respira. Lo llevas mejor de lo que crees. Te quiero. Gustavo',
-  'Mensaje escondido encontrado: Gustavo te quiere un montón',
-  'Factor de protección número uno: que Gustavo está contigo',
-  'Línea base de Gustavo: quererte. Resultado esperado: quererte más',
+  'Por cierto, Gustavo te quiere.',
+  'Inciso de Gustavo: muchísima suerte en el examen.',
+  'Y que sepas que Gustavo presume de ti a todo el mundo.',
+  'Allport no lo dijo, pero Gustavo sí: te quiere.',
+  'Paréntesis: vas a aprobar, Gustavo lo tiene clarísimo.',
+  'Pausa de diez segundos, que Gustavo te manda un beso.',
+  'Gustavo te desea suerte, suerte y más suerte.',
+  'Dato que no cae en el examen: Gustavo cree en ti más que en el marco lógico.',
+  'Antes de seguir, bebe un poco de agua, que te lo pide Gustavo.',
+  'En el árbol de objetivos de Gustavo, arriba del todo estás tú.',
+  'Identidad social de Gustavo: fan número uno de ti.',
+  'Gustavo dice que lo estás haciendo genial y que te quiere mucho.',
+  'Necesidad sentida de Gustavo: darte un abrazo ahora mismo.',
+  'Indicador objetivamente verificable: Gustavo te quiere al 100 %.',
+  'El endogrupo favorito de Gustavo eres tú.',
+  'Apoyo social percibido: Gustavo, siempre.',
+  'Gustavo te guarda un abrazo largo para cuando salgas del examen.',
+  'Cuando acabes, Gustavo te invita a lo que te apetezca.',
+  'Estira la espalda un momento, que te lo pide Gustavo con cariño.',
+  'Ni movilidad ni creatividad social: Gustavo se queda contigo.',
+  'Intervención a nivel micro, meso y macro: abrazo de Gustavo.',
+  'Lo que estás haciendo tiene muchísimo mérito, y Gustavo lo sabe.',
+  'Respira, que lo llevas mejor de lo que crees. Te quiere, Gustavo.',
+  'Mensaje escondido encontrado: Gustavo te quiere un montón.',
+  'Factor de protección número uno: Gustavo está contigo.',
+  'Línea base de Gustavo: quererte. Resultado esperado: quererte más.',
 ];
 const LOVE_BAD = [
-  'Fallar aquí es acertar el día del examen. Gustavo te quiere igual',
-  'No pasa nada. Gustavo te quiere aunque falles todas',
-  'Para eso se practica. Un abrazo enorme de Gustavo',
-  'Esta la clavas la próxima vez. Gustavo cree en ti',
-  'Hasta Tajfel tuvo días malos. Gustavo te quiere',
-  'Error detectado, cariño intacto. Gustavo',
-  'Lee la explicación y a por la siguiente. Gustavo te manda un beso',
-  'Una fallada menos para el examen de verdad. Gustavo está contigo',
+  'Fallar aquí es acertar el día del examen, y Gustavo te quiere igual.',
+  'No pasa nada: Gustavo te quiere aunque falles todas.',
+  'Para eso se practica, así que un abrazo enorme de Gustavo.',
+  'La próxima vez la clavas, Gustavo cree en ti.',
+  'Hasta Tajfel tuvo días malos, y Gustavo te quiere igual.',
+  'Error detectado, cariño de Gustavo intacto.',
+  'Gustavo te manda un beso para quitarle hierro a esta.',
+  'Una fallada menos para el examen de verdad, y Gustavo está contigo.',
 ];
 // rachas de aciertos seguidos
 const STREAK = {
-  3: 'Tres seguidas. Gustavo está aplaudiendo',
-  5: 'Cinco seguidas. Gustavo ya se lo está contando a todo el mundo',
-  10: 'Diez seguidas. Esto es de matrícula. Gustavo flipa contigo',
-  15: 'Quince seguidas. Gustavo no se cree lo que estás haciendo',
-  20: 'Veinte seguidas. Gustavo va a enmarcar esta pantalla',
-  30: 'Treinta seguidas. Gustavo se ha quedado sin palabras. Te quiere muchísimo',
+  3: 'Tres seguidas, por cierto: Gustavo está aplaudiendo.',
+  5: 'Llevas cinco seguidas y Gustavo ya se lo está contando a todo el mundo.',
+  10: 'Diez seguidas: esto es de matrícula, Gustavo flipa contigo.',
+  15: 'Quince seguidas, y Gustavo no se cree lo que estás haciendo.',
+  20: 'Veinte seguidas: Gustavo va a enmarcar esta pantalla.',
+  30: 'Treinta seguidas. Gustavo se ha quedado sin palabras y te quiere muchísimo.',
 };
 const END = [
-  [9, ['Sobresaliente. Gustavo te debe una cena por esto. Te quiere muchísimo', 'Sobresaliente. Prepárate, que Gustavo se lo va a contar a todo el mundo']],
-  [7, ['Notable. Así se hace. Gustavo te quiere y te desea toda la suerte del mundo', 'Notable. Un empujoncito más y a por el sobresaliente. Gustavo cree en ti']],
-  [5, ['Aprobado. Un repaso más y lo bordas. Gustavo te quiere', 'Aprobado. Con las explicaciones de las falladas sube seguro. Ánimo de parte de Gustavo']],
-  [0, ['Esto es entrenamiento, no el examen. Gustavo te quiere igual o más', 'Hoy toca aprender de las falladas y mañana se notará. Gustavo está contigo']],
+  [9, ['Gustavo te debe una cena por esto, y te quiere muchísimo.', 'Prepárate, que Gustavo se lo va a contar a todo el mundo.']],
+  [7, ['Así se hace: Gustavo te quiere y te desea toda la suerte del mundo.', 'Un empujoncito más y a por el sobresaliente, que Gustavo cree en ti.']],
+  [5, ['Un repaso más y lo bordas, y Gustavo te quiere.', 'Con las explicaciones de las falladas sube seguro: ánimo de parte de Gustavo.']],
+  [0, ['Esto es entrenamiento, no el examen, y Gustavo te quiere igual o más.', 'Hoy toca aprender de las falladas y mañana se notará: Gustavo está contigo.']],
 ];
 const NOTES = [
   'Te he preparado esto para que practiques con calma. Vas a aprobar, y luego lo celebramos. Te quiero.',
@@ -251,6 +248,16 @@ function hearts(n = 14) {
   }
   document.body.append(box);
   setTimeout(() => box.remove(), 2700);
+}
+// mete el mensaje de Gustavo entre dos frases de la explicación (al final si solo hay una frase)
+function weave(el, text, msg) {
+  if (!msg) { el.textContent = text; return; }
+  const cuts = [...text.matchAll(/[.!?] (?=[«"¿¡A-ZÁÉÍÓÚÑ0-9])/g)].map(m => m.index + 1);
+  const at = cuts.length ? cuts[Math.floor((cuts.length - 1) / 2)] : text.length;
+  const span = document.createElement('span');
+  span.className = 'love-inline';
+  span.textContent = msg;
+  el.replaceChildren(text.slice(0, at) + ' ', span, text.slice(at));
 }
 function note() {
   const h = new Date().getHours();
@@ -364,19 +371,18 @@ function answer(k) {
   const st = $('fb-status');
   st.className = 'status ' + (right ? 'ok' : 'bad');
   st.textContent = right ? pick(RIGHT) : `No es esa. La correcta es la ${'abc'[run.order.indexOf(q.a)]}).`;
-  $('fb-why').textContent = q.x;
 
   // ponytail: siempre en rachas; si no, ~40% de las veces y nunca más de 3 preguntas seguidas sin mensaje
   run.streak = right ? run.streak + 1 : 0;
   const streakMsg = right && STREAK[run.streak];
-  const love = $('fb-love');
   sinceLove++;
-  love.hidden = !(streakMsg || Math.random() < 0.4 || sinceLove >= 4);
-  if (!love.hidden) {
+  let msg = null;
+  if (streakMsg || Math.random() < 0.4 || sinceLove >= 4) {
     sinceLove = 0;
-    love.textContent = streakMsg || (!right && Math.random() < 0.6 ? draw(LOVE_BAD) : draw(LOVE_ANY));
+    msg = streakMsg || (!right && Math.random() < 0.6 ? draw(LOVE_BAD) : draw(LOVE_ANY));
     if (streakMsg) hearts();
   }
+  weave($('fb-why'), q.x, msg);
   $('q-prog').style.width = ((run.idx + 1) / run.items.length * 100) + '%';
   $('fb').hidden = false;
   $('next').focus({ preventScroll: true });
@@ -397,20 +403,20 @@ function finish() {
   }
   $('end-label').textContent = run.label;
   $('end-grade').textContent = fmt(grade);
-  const verdict = grade >= 9 ? 'Sobresaliente' : grade >= 7 ? 'Notable' : grade >= 5 ? 'Aprobado' : 'Toca repasar un poco';
-  $('end-detail').textContent = `${run.ok} de ${total} correctas. ${verdict}.`;
-  $('end-love').textContent = draw(END.find(([min]) => grade >= min)[1]);
+  const verdict = grade >= 9 ? 'sobresaliente' : grade >= 7 ? 'notable' : grade >= 5 ? 'aprobado' : 'toca repasar un poco';
+  const tail = run.wrong.length ? ' Abajo tienes las que fallaste, cada una con su explicación.' : ' No has fallado ninguna.';
+  weave($('end-detail'), `${run.ok} de ${total} correctas: ${verdict}.${tail}`, draw(END.find(([min]) => grade >= min)[1]));
   if (grade >= 7) hearts(24);
 
   const list = $('wrong-list');
-  list.replaceChildren(...run.wrong.map(({ e, i }) => {
+  list.replaceChildren(...run.wrong.map(({ e, i }, n) => {
     const q = EXAMS[e].qs[i];
     const li = document.createElement('li');
     li.innerHTML = '<p class="src"></p><p></p><p class="ans"></p><p class="why"></p>';
     li.children[0].textContent = `Examen ${e + 1}, pregunta ${i + 1}`;
     li.children[1].textContent = q.q;
     li.children[2].textContent = 'Correcta: ' + q.o[q.a];
-    li.children[3].textContent = q.x;
+    weave(li.children[3], q.x, n % 3 === 1 ? draw(LOVE_ANY) : null);
     return li;
   }));
   $('wrong-h').hidden = $('redo-wrong').hidden = !run.wrong.length;
