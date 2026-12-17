@@ -1,0 +1,438 @@
+<title>Tests de Intervención Social</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: one study column (max 44rem). Home = grid of exam cards; quiz = one question at a time; end = grade + missed list */
+:root{
+  --bg:#F3F4EF;--surface:#FFFFFF;--ink:#1D2622;--muted:#5E6B64;--line:#D9DDD3;
+  --accent:#2C5B4E;--accent-ink:#FFFFFF;
+  --ok:#23774A;--ok-bg:#E3F2E8;--bad:#B5392A;--bad-bg:#FBE6E2;
+  --love:#C02E5B;--love-bg:#FCE8EF;
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#131915;--surface:#1B231F;--ink:#E6EBE7;--muted:#9AA7A0;--line:#2F3A35;
+  --accent:#7FC3AC;--accent-ink:#0F1A16;
+  --ok:#6FD39A;--ok-bg:#17311F;--bad:#F08A7A;--bad-bg:#3A1D19;
+  --love:#F27BA0;--love-bg:#3A1A26;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131915;--surface:#1B231F;--ink:#E6EBE7;--muted:#9AA7A0;--line:#2F3A35;
+  --accent:#7FC3AC;--accent-ink:#0F1A16;
+  --ok:#6FD39A;--ok-bg:#17311F;--bad:#F08A7A;--bad-bg:#3A1D19;
+  --love:#F27BA0;--love-bg:#3A1A26;color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:2rem 3rem}
+main{max-width:44rem;margin:0 auto;display:grid;gap:1.5rem}
+.view{display:grid;gap:1.25rem}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.eyebrow{font:700 .75rem/1.2 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+h1{font:800 clamp(2.1rem,7vw,3.1rem)/1.05 var(--f-display);letter-spacing:-.02em;margin:.35rem 0 .5rem;text-wrap:balance}
+h2{font:600 1.25rem/1.2 var(--f-display);margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:0}
+
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.action{border:0;border-radius:14px;padding:1rem 1.1rem;text-align:left;display:grid;gap:.2rem;background:var(--accent);color:var(--accent-ink)}
+.action.alt{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.action.alt:hover:not(:disabled){border-color:var(--accent)}
+.action:disabled{opacity:.55;cursor:default}
+.a-title{font:700 1.1rem/1.2 var(--f-display)}
+.a-sub{font-size:.9rem;opacity:.85}
+.toggle{display:flex;gap:.5rem;align-items:center;color:var(--muted);cursor:pointer;width:fit-content}
+.toggle input{accent-color:var(--accent);width:1.05rem;height:1.05rem}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.exam{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:.9rem 1rem;text-align:left;display:grid;gap:.1rem;align-content:start}
+.exam:hover{border-color:var(--accent)}
+.num{font:700 .75rem/1.3 var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.meta{font-size:.85rem;color:var(--muted)}
+.name{font:600 1.05rem/1.25 var(--f-display);margin-top:.15rem}
+.best{font-size:.82rem;color:var(--muted);margin-top:.45rem;font-variant-numeric:tabular-nums}
+.best.pass{color:var(--ok)} .best.fail{color:var(--bad)}
+
+.bar{display:flex;align-items:center;gap:.75rem}
+.bar .meta{flex:1;min-width:0}
+.count{font-weight:700;font-variant-numeric:tabular-nums}
+.link{background:none;border:0;color:var(--accent);font-weight:700;padding:.25rem 0}
+.progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.question{font:600 clamp(1.2rem,3.6vw,1.5rem)/1.35 var(--f-display);text-wrap:pretty;outline:none}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.opt{width:100%;display:flex;gap:.8rem;align-items:flex-start;text-align:left;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:.85rem 1rem}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.letter{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--bg);border:1px solid var(--line);margin-top:-.1rem}
+.opt.is-ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.is-ok .letter{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.is-bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.is-bad .letter{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opts.answered .opt:not(.is-ok):not(.is-bad){opacity:.5}
+
+.feedback{display:grid;gap:.75rem;padding:1rem 1.1rem;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.status{margin:0;font-weight:700}
+.status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+.why{margin:0;max-width:62ch}
+.wrong .why{font-size:.92rem;color:var(--muted)}
+.love{margin:0;padding:.7rem .9rem;border-radius:10px;background:var(--love-bg);color:var(--love);font:600 1.05rem/1.35 var(--f-display);animation:pop .5s cubic-bezier(.2,.9,.3,1.35)}
+.love::before{content:"♥ "}
+.note{background:var(--love-bg);border-radius:14px;padding:1rem 1.15rem;display:grid;gap:.4rem}
+.note p{margin:0}
+.note-text{font:600 1.1rem/1.4 var(--f-display);text-wrap:pretty}
+.sig{color:var(--love);font-weight:700}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
+.burst span{position:absolute;bottom:-2rem;color:var(--love);animation:rise 1.9s ease-out forwards}
+@keyframes rise{from{transform:translateY(0) scale(.8);opacity:1}to{transform:translateY(-80vh) scale(1.25);opacity:0}}
+@keyframes pop{from{transform:scale(.94);opacity:.5}to{transform:none;opacity:1}}
+.primary,.secondary{border-radius:10px;padding:.7rem 1.2rem;font-weight:700}
+.primary{background:var(--accent);color:var(--accent-ink);border:0;justify-self:start}
+.secondary{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.secondary:hover{border-color:var(--accent)}
+.hint{font-size:.8rem;color:var(--muted);margin:0}
+@media (hover:none){.hint{display:none}}
+
+.score{display:flex;align-items:baseline;gap:.3rem}
+.grade{font:800 clamp(3.6rem,15vw,5.6rem)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.of{font:600 1.5rem var(--f-display);color:var(--muted)}
+.detail{margin:0;font-size:1.05rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem}
+.wrong{margin:0;padding-left:1.3rem;display:grid;gap:1rem}
+.wrong li{display:grid;gap:.2rem}
+.wrong p{margin:0}
+.wrong .src{font-size:.8rem;color:var(--muted)}
+.wrong .ans{color:var(--ok);font-weight:700}
+
+footer{color:var(--muted);font-size:.9rem;text-align:center;padding-top:.5rem}
+.heart{color:var(--love)}
+@media (max-width:520px){.grid,.quick{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main>
+  <header id="top">
+    <p class="eyebrow">Intervención Social y Comunitaria</p>
+    <h1>Banco de tests</h1>
+    <p class="sub">240 preguntas en 8 exámenes. Tres opciones, solo una correcta, y las opciones salen barajadas para que no te aprendas la letra. Cada respuesta trae su explicación.</p>
+  </header>
+
+  <section id="home" class="view">
+    <aside class="note">
+      <p class="note-text" id="note-text"></p>
+      <p class="sig">— Gustavo ♥</p>
+    </aside>
+    <div class="quick">
+      <button class="action" id="mix"><span class="a-title">Mezcla aleatoria</span><span class="a-sub">30 preguntas de todo el temario</span></button>
+      <button class="action alt" id="review"><span class="a-title">Repasar falladas</span><span class="a-sub" id="review-sub"></span></button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="shuffle"> Barajar el orden de las preguntas en los exámenes</label>
+    <h2>Por tema</h2>
+    <div class="grid" id="exams"></div>
+  </section>
+
+  <section id="quiz" class="view" hidden>
+    <div class="bar">
+      <button class="link" id="quit">← Salir</button>
+      <span class="meta" id="q-label"></span>
+      <span class="count" id="q-count"></span>
+    </div>
+    <div class="progress"><span id="q-prog"></span></div>
+    <h2 class="question" id="q-text" tabindex="-1"></h2>
+    <ol class="opts" id="q-opts"></ol>
+    <div class="feedback" id="fb" hidden>
+      <p class="status" id="fb-status"></p>
+      <p class="why" id="fb-why"></p>
+      <p class="love" id="fb-love" hidden></p>
+      <button class="primary" id="next">Siguiente</button>
+    </div>
+    <p class="hint">Atajos: 1, 2, 3 para responder · Intro para seguir</p>
+  </section>
+
+  <section id="end" class="view" hidden>
+    <p class="eyebrow" id="end-label"></p>
+    <div class="score"><span class="grade" id="end-grade"></span><span class="of">/ 10</span></div>
+    <p class="detail" id="end-detail"></p>
+    <p class="love" id="end-love"></p>
+    <div class="row">
+      <button class="primary" id="again">Repetir</button>
+      <button class="secondary" id="redo-wrong">Repasar las falladas</button>
+      <button class="secondary" id="home-btn">Volver al inicio</button>
+    </div>
+    <h2 id="wrong-h">Las que fallaste</h2>
+    <ol class="wrong" id="wrong-list"></ol>
+  </section>
+
+  <footer>Con cariño, Gustavo <span class="heart">♥</span></footer>
+</main>
+
+<script>
+const EXAMS = __DATA__;
+
+const LOVE_ANY = [
+  'Gustavo te quiere',
+  'Te deseo muchísima suerte en el examen. Firmado: Gustavo',
+  'Gustavo presume de ti a todo el mundo',
+  'Allport no lo dijo, pero Gustavo sí: te quiere',
+  'Vas a aprobar. Gustavo lo tiene clarísimo',
+  'Pausa de diez segundos: Gustavo te manda un beso',
+  'Suerte, suerte y más suerte. De parte de Gustavo',
+  'Gustavo cree en ti más que en el marco lógico',
+  'Bebe un poco de agua. Te lo dice Gustavo, que te quiere',
+  'En el árbol de objetivos de Gustavo, arriba del todo estás tú',
+  'Identidad social: fan número uno de ti. Gustavo',
+  'Te quiero mucho. Y lo estás haciendo genial. Gustavo',
+  'Necesidad sentida de Gustavo: darte un abrazo ahora mismo',
+  'Indicador objetivamente verificable: Gustavo te quiere al 100 %',
+  'El endogrupo favorito de Gustavo eres tú',
+  'Apoyo social percibido: Gustavo, siempre',
+  'Gustavo te guarda un abrazo largo para cuando salgas del examen',
+  'Cuando acabes, Gustavo te invita a lo que te apetezca',
+  'Estira la espalda un momento. Te lo pide Gustavo con cariño',
+  'Ni movilidad ni creatividad social: Gustavo se queda contigo',
+  'Intervención micro, meso y macro: abrazo de Gustavo a todos los niveles',
+  'Lo que estás haciendo tiene muchísimo mérito. Gustavo lo sabe',
+  'Respira. Lo llevas mejor de lo que crees. Te quiero. Gustavo',
+  'Mensaje escondido encontrado: Gustavo te quiere un montón',
+  'Factor de protección número uno: que Gustavo está contigo',
+  'Línea base de Gustavo: quererte. Resultado esperado: quererte más',
+];
+const LOVE_BAD = [
+  'Fallar aquí es acertar el día del examen. Gustavo te quiere igual',
+  'No pasa nada. Gustavo te quiere aunque falles todas',
+  'Para eso se practica. Un abrazo enorme de Gustavo',
+  'Esta la clavas la próxima vez. Gustavo cree en ti',
+  'Hasta Tajfel tuvo días malos. Gustavo te quiere',
+  'Error detectado, cariño intacto. Gustavo',
+  'Lee la explicación y a por la siguiente. Gustavo te manda un beso',
+  'Una fallada menos para el examen de verdad. Gustavo está contigo',
+];
+// rachas de aciertos seguidos
+const STREAK = {
+  3: 'Tres seguidas. Gustavo está aplaudiendo',
+  5: 'Cinco seguidas. Gustavo ya se lo está contando a todo el mundo',
+  10: 'Diez seguidas. Esto es de matrícula. Gustavo flipa contigo',
+  15: 'Quince seguidas. Gustavo no se cree lo que estás haciendo',
+  20: 'Veinte seguidas. Gustavo va a enmarcar esta pantalla',
+  30: 'Treinta seguidas. Gustavo se ha quedado sin palabras. Te quiere muchísimo',
+};
+const END = [
+  [9, ['Sobresaliente. Gustavo te debe una cena por esto. Te quiere muchísimo', 'Sobresaliente. Prepárate, que Gustavo se lo va a contar a todo el mundo']],
+  [7, ['Notable. Así se hace. Gustavo te quiere y te desea toda la suerte del mundo', 'Notable. Un empujoncito más y a por el sobresaliente. Gustavo cree en ti']],
+  [5, ['Aprobado. Un repaso más y lo bordas. Gustavo te quiere', 'Aprobado. Con las explicaciones de las falladas sube seguro. Ánimo de parte de Gustavo']],
+  [0, ['Esto es entrenamiento, no el examen. Gustavo te quiere igual o más', 'Hoy toca aprender de las falladas y mañana se notará. Gustavo está contigo']],
+];
+const NOTES = [
+  'Te he preparado esto para que practiques con calma. Vas a aprobar, y luego lo celebramos. Te quiero.',
+  'Un examen al día y el día del examen te lo sabes todo. Mucha suerte, cariño.',
+  'Cuando te canses, para, respira y vuelve. Aquí estoy animándote.',
+  'Cada pregunta que falles aquí es una que aciertas en el examen. Te quiero mucho.',
+  'He escondido mensajes míos entre las preguntas. A ver cuántos encuentras.',
+];
+const RIGHT = ['¡Correcto!', 'Bien visto.', 'Exacto.', 'Eso es.'];
+
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// saca mensajes sin repetir hasta agotar el montón
+const decks = new Map();
+const draw = pool => { let d = decks.get(pool); if (!d?.length) decks.set(pool, d = shuffle(pool)); return d.pop(); };
+function hearts(n = 14) {
+  const box = document.createElement('div');
+  box.className = 'burst';
+  box.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.textContent = '♥';
+    s.style.left = Math.random() * 96 + '%';
+    s.style.fontSize = 1 + Math.random() * 1.5 + 'rem';
+    s.style.animationDelay = Math.random() * 0.6 + 's';
+    box.append(s);
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 2700);
+}
+function note() {
+  const h = new Date().getHours();
+  const hi = h >= 6 && h < 14 ? 'Buenos días. ' : h >= 14 && h < 21 ? 'Buenas tardes. ' : 'Buenas noches. ';
+  $('note-text').textContent = hi + (h >= 23 || h < 6 ? 'Ya es tarde: una ronda más y a dormir, que descansar también es estudiar. Te quiero.' : draw(NOTES));
+}
+const fmt = n => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const failed = new Set(store.get('isc-falladas', []));
+const best = store.get('isc-mejor', {});
+
+function info(t) {
+  const m = t.match(/^EXAMEN (\d+)\s*\S\s*(.*?)(?::\s*(.*))?$/);
+  return m[3] ? { n: m[1], meta: m[2].replace(', ', ' · '), name: m[3] } : { n: m[1], meta: 'Global', name: 'Todo el temario' };
+}
+
+function show(view) {
+  for (const v of ['home', 'quiz', 'end']) $(v).hidden = v !== view;
+  $('top').hidden = view !== 'home';
+  window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  note();
+  const grid = $('exams');
+  grid.replaceChildren();
+  EXAMS.forEach((ex, e) => {
+    const { n, meta, name } = info(ex.t);
+    const b = document.createElement('button');
+    b.className = 'exam';
+    const g = best[e];
+    b.innerHTML = `<span class="num">Examen ${n}</span><span class="meta"></span><span class="name"></span><span class="best ${g == null ? '' : g >= 5 ? 'pass' : 'fail'}">${g == null ? 'Sin hacer' : 'Mejor nota: ' + fmt(g)}</span>`;
+    b.querySelector('.meta').textContent = meta;
+    b.querySelector('.name').textContent = name;
+    b.onclick = () => startExam(e);
+    grid.append(b);
+  });
+  $('review').disabled = !failed.size;
+  $('review-sub').textContent = failed.size ? `${failed.size} pendiente${failed.size > 1 ? 's' : ''} de repasar` : 'Nada pendiente por ahora';
+  show('home');
+}
+
+let run, sinceLove = 0;
+
+function start(label, items, again, exam = null) {
+  run = { label, items, again, exam, idx: 0, ok: 0, wrong: [], streak: 0 };
+  show('quiz');
+  render();
+}
+function startExam(e) {
+  let items = EXAMS[e].qs.map((_, i) => ({ e, i }));
+  if ($('shuffle').checked) items = shuffle(items);
+  start(`Examen ${e + 1}`, items, () => startExam(e), e);
+}
+function startMix() {
+  const all = EXAMS.flatMap((ex, e) => ex.qs.map((_, i) => ({ e, i })));
+  start('Mezcla aleatoria', shuffle(all).slice(0, 30), startMix);
+}
+function startReview() {
+  const items = shuffle([...failed].map(id => { const [e, i] = id.split('-').map(Number); return { e, i }; }));
+  start('Repaso de falladas', items, startReview);
+}
+
+function render() {
+  const { e, i } = run.items[run.idx];
+  const q = EXAMS[e].qs[i];
+  run.answered = false;
+  run.order = shuffle([0, 1, 2]);
+  $('q-label').textContent = `${run.label} · Examen ${e + 1}, pregunta ${i + 1}`;
+  $('q-count').textContent = `${run.idx + 1} / ${run.items.length}`;
+  $('q-prog').style.width = (run.idx / run.items.length * 100) + '%';
+  $('q-text').textContent = q.q;
+  const ol = $('q-opts');
+  ol.className = 'opts';
+  ol.replaceChildren(...run.order.map((k, pos) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.dataset.k = k;
+    b.innerHTML = `<span class="letter">${'abc'[pos]}</span><span></span>`;
+    b.lastChild.textContent = q.o[k];
+    b.onclick = () => answer(k);
+    li.append(b);
+    return li;
+  }));
+  $('fb').hidden = true;
+  $('next').textContent = run.idx === run.items.length - 1 ? 'Ver resultado' : 'Siguiente';
+  $('q-text').focus({ preventScroll: true });
+}
+
+function answer(k) {
+  if (run.answered) return;
+  run.answered = true;
+  const item = run.items[run.idx];
+  const q = EXAMS[item.e].qs[item.i];
+  const right = k === q.a;
+  const id = `${item.e}-${item.i}`;
+  if (right) { run.ok++; failed.delete(id); } else { run.wrong.push(item); failed.add(id); }
+  store.set('isc-falladas', [...failed]);
+
+  $('q-opts').classList.add('answered');
+  for (const b of $('q-opts').querySelectorAll('.opt')) {
+    const bk = Number(b.dataset.k);
+    b.disabled = true;
+    if (bk === q.a) b.classList.add('is-ok');
+    else if (bk === k) b.classList.add('is-bad');
+  }
+  const st = $('fb-status');
+  st.className = 'status ' + (right ? 'ok' : 'bad');
+  st.textContent = right ? pick(RIGHT) : `No es esa. La correcta es la ${'abc'[run.order.indexOf(q.a)]}).`;
+  $('fb-why').textContent = q.x;
+
+  // ponytail: siempre en rachas; si no, ~40% de las veces y nunca más de 3 preguntas seguidas sin mensaje
+  run.streak = right ? run.streak + 1 : 0;
+  const streakMsg = right && STREAK[run.streak];
+  const love = $('fb-love');
+  sinceLove++;
+  love.hidden = !(streakMsg || Math.random() < 0.4 || sinceLove >= 4);
+  if (!love.hidden) {
+    sinceLove = 0;
+    love.textContent = streakMsg || (!right && Math.random() < 0.6 ? draw(LOVE_BAD) : draw(LOVE_ANY));
+    if (streakMsg) hearts();
+  }
+  $('q-prog').style.width = ((run.idx + 1) / run.items.length * 100) + '%';
+  $('fb').hidden = false;
+  $('next').focus({ preventScroll: true });
+  $('fb').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function next() {
+  if (!run.answered) return;
+  if (++run.idx < run.items.length) render(); else finish();
+}
+
+function finish() {
+  const total = run.items.length;
+  const grade = run.ok / total * 10;
+  if (run.exam != null && (best[run.exam] == null || grade > best[run.exam])) {
+    best[run.exam] = grade;
+    store.set('isc-mejor', best);
+  }
+  $('end-label').textContent = run.label;
+  $('end-grade').textContent = fmt(grade);
+  const verdict = grade >= 9 ? 'Sobresaliente' : grade >= 7 ? 'Notable' : grade >= 5 ? 'Aprobado' : 'Toca repasar un poco';
+  $('end-detail').textContent = `${run.ok} de ${total} correctas. ${verdict}.`;
+  $('end-love').textContent = draw(END.find(([min]) => grade >= min)[1]);
+  if (grade >= 7) hearts(24);
+
+  const list = $('wrong-list');
+  list.replaceChildren(...run.wrong.map(({ e, i }) => {
+    const q = EXAMS[e].qs[i];
+    const li = document.createElement('li');
+    li.innerHTML = '<p class="src"></p><p></p><p class="ans"></p><p class="why"></p>';
+    li.children[0].textContent = `Examen ${e + 1}, pregunta ${i + 1}`;
+    li.children[1].textContent = q.q;
+    li.children[2].textContent = 'Correcta: ' + q.o[q.a];
+    li.children[3].textContent = q.x;
+    return li;
+  }));
+  $('wrong-h').hidden = $('redo-wrong').hidden = !run.wrong.length;
+  show('end');
+}
+
+$('mix').onclick = startMix;
+$('review').onclick = startReview;
+$('quit').onclick = renderHome;
+$('home-btn').onclick = renderHome;
+$('next').onclick = next;
+$('again').onclick = () => run.again();
+$('redo-wrong').onclick = () => { const w = run.wrong; start('Repaso de esta ronda', shuffle(w), () => start('Repaso de esta ronda', shuffle(w), null)); };
+$('shuffle').checked = store.get('isc-barajar', false);
+$('shuffle').onchange = e => store.set('isc-barajar', e.target.checked);
+
+document.addEventListener('keydown', ev => {
+  if ($('quiz').hidden || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const pos = '123'.indexOf(ev.key) >= 0 ? '123'.indexOf(ev.key) : 'abc'.indexOf(ev.key.toLowerCase());
+  if (!run.answered && ev.key.length === 1 && pos >= 0) { answer(run.order[pos]); return; }
+  if (run.answered && (ev.key === 'ArrowRight' || (ev.key === 'Enter' && ev.target.tagName !== 'BUTTON'))) next();
+});
+
+renderHome();
+</script>
